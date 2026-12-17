@@ -1,0 +1,2582 @@
+```html
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>PressBook — Know The Press. Own Your Connection</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,500;1,8..60,400&display=swap" rel="stylesheet">
+  <style>
+    /* ==========================================================================
+       DESIGN.MD §2 — VISUAL TOKENS
+       ========================================================================== */
+    :root {
+      --ink: #24221E;
+      --ink-muted: #625D53;
+      --paper: #F0EDE4;
+      --paper-deep: #DDD7C9;
+      --night: #201819;
+      --night-deep: #141210;
+      --light-ink: #F4F0E8;
+      --light-muted: #C1B8AB;
+      --rule-light: rgba(36, 34, 30, 0.25);
+      --rule-dark: rgba(244, 240, 232, 0.23);
+      --olive: #555D49;
+      --clay: #A27151;
+      --gold: #C5A66A;
+      --blue-slate: #536875;
+      --focus-light: #304B85;
+      --focus-dark: #F4C97A;
+
+      /* Active stage theme tokens (updated per dossier / lighting) */
+      --bg: var(--paper);
+      --fg: var(--ink);
+      --muted: var(--ink-muted);
+      --rule: var(--rule-light);
+      --focus: var(--focus-light);
+      --scrim: rgba(240, 237, 228, 0.72);
+
+      --gutter: clamp(16px, 3.33vw, 48px);
+      --font-display: "Newsreader", Georgia, serif;
+      --font-body: "Source Serif 4", Georgia, serif;
+      --font-ui: "IBM Plex Mono", ui-monospace, monospace;
+
+      --ease-out: cubic-bezier(.22, 1, .36, 1);
+      --ease-in-out: cubic-bezier(.65, 0, .35, 1);
+      --t-micro: 150ms;
+      --t-ui: 250ms;
+      --t-scene: 850ms;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      :root {
+        --t-micro: 0ms;
+        --t-ui: 100ms;
+        --t-scene: 100ms;
+      }
+      html { scroll-behavior: auto !important; }
+    }
+
+    body.reduced-motion {
+      --t-micro: 0ms;
+      --t-ui: 100ms;
+      --t-scene: 100ms;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+
+    html {
+      scroll-behavior: smooth;
+      background: var(--paper);
+      color: var(--ink);
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--fg);
+      font-family: var(--font-body);
+      -webkit-font-smoothing: antialiased;
+      transition: background var(--t-scene) var(--ease-out), color var(--t-ui) ease;
+    }
+
+    :where(:focus-visible) {
+      outline: 2px solid var(--focus);
+      outline-offset: 2px;
+    }
+
+    ::selection {
+      background: var(--fg);
+      color: var(--bg);
+    }
+
+    .skip-link {
+      position: absolute;
+      left: -9999px;
+      top: 8px;
+      z-index: 9999;
+      background: var(--ink);
+      color: var(--paper);
+      font-family: var(--font-ui);
+      font-size: 12px;
+      padding: 10px 14px;
+      text-decoration: none;
+    }
+    .skip-link:focus { left: var(--gutter); }
+
+    /* Subtle tactile archival grain (3% opacity per spec) */
+    .grain-overlay {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 90;
+      opacity: 0.03;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    }
+
+    .ui-label {
+      font-family: var(--font-ui);
+      font-size: 11px;
+      line-height: 1.4;
+      letter-spacing: 0.03em;
+      text-transform: uppercase;
+    }
+
+    .ui-btn {
+      background: transparent;
+      border: none;
+      color: inherit;
+      font-family: var(--font-ui);
+      font-size: 12px;
+      letter-spacing: 0.025em;
+      text-transform: uppercase;
+      padding: 8px 10px;
+      min-height: 44px;
+      min-width: 44px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      cursor: pointer;
+      border-radius: 1px;
+      text-decoration: none;
+      transition: opacity var(--t-micro) var(--ease-out), background var(--t-micro) var(--ease-out);
+    }
+
+    .ui-btn:hover { opacity: 0.72; }
+    .ui-btn:disabled { opacity: 0.35; cursor: not-allowed; }
+
+    .ui-btn.bordered {
+      border: 1px solid currentColor;
+      padding: 8px 16px;
+      min-height: 40px;
+    }
+
+    .ui-btn.solid {
+      background: var(--fg);
+      color: var(--bg);
+      padding: 8px 18px;
+      min-height: 42px;
+    }
+    .ui-btn.solid:hover { opacity: 0.88; }
+
+    /* ==========================================================================
+       LAYER 0–3: CONTINUOUS EDITORIAL STAGE (100svh)
+       ========================================================================== */
+    .stage-shell {
+      position: relative;
+      width: 100%;
+      min-height: 100svh;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      overflow: hidden;
+      background: var(--bg);
+      color: var(--fg);
+    }
+
+    /* Layer 0: Scenic Atmospheric Artwork Crossfade */
+    .backdrop-layer {
+      position: absolute;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    .backdrop-slot {
+      position: absolute;
+      inset: 0;
+      opacity: 0;
+      transition: opacity var(--t-scene) var(--ease-out);
+      background-size: cover;
+      background-position: center;
+    }
+    .backdrop-slot.active { opacity: 1; }
+
+    /* Layer 1: WebGL 3D Canvas */
+    #webgl-canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 1;
+      display: block;
+      touch-action: pan-y;
+    }
+
+    /* Poster Fallback when WebGL disabled or Simple View active */
+    .poster-fallback {
+      position: absolute;
+      inset: 0;
+      z-index: 1;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      pointer-events: none;
+      padding: 120px 24px;
+    }
+    .poster-fallback.visible { display: flex; }
+
+    .poster-book {
+      width: min(300px, 64vw);
+      aspect-ratio: 0.7;
+      border-radius: 2px;
+      padding: 28px 24px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      box-shadow: -14px 20px 40px rgba(0, 0, 0, 0.26);
+      border-left: 10px solid rgba(0, 0, 0, 0.22);
+      transition: transform 400ms var(--ease-out);
+      pointer-events: auto;
+      cursor: pointer;
+    }
+    .poster-book:hover { transform: translateY(-6px) rotate(-1deg); }
+
+    /* Layer 2: Subtle Legibility Scrim */
+    .stage-scrim {
+      position: absolute;
+      inset: 0;
+      z-index: 2;
+      pointer-events: none;
+      background:
+        linear-gradient(to bottom, var(--scrim) 0%, transparent 24%),
+        linear-gradient(to top, var(--scrim) 0%, transparent 26%);
+      transition: background var(--t-scene) var(--ease-out);
+    }
+
+    /* Layer 3: Editorial Header + Title Strip + Bottom Controls */
+    .stage-chrome-top {
+      position: relative;
+      z-index: 3;
+      padding: max(12px, env(safe-area-inset-top)) var(--gutter) 0;
+    }
+
+    .header-bar {
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      align-items: center;
+      min-height: 48px;
+      border-bottom: 1px solid var(--rule);
+      padding-bottom: 6px;
+      gap: 12px;
+    }
+
+    .brand-mark {
+      font-family: var(--font-ui);
+      font-size: 13px;
+      font-weight: 500;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: inherit;
+      text-decoration: none;
+      justify-self: start;
+    }
+
+    .header-context {
+      justify-self: center;
+      text-align: center;
+      color: var(--muted);
+    }
+
+    .header-actions {
+      justify-self: end;
+      display: flex;
+      align-items: center;
+      gap: 2px;
+    }
+
+    @media (max-width: 767px) {
+      .header-bar {
+        grid-template-columns: auto 1fr;
+      }
+      .header-context { display: none; }
+    }
+
+    /* Horizontal Title Index Strip */
+    .title-index-wrap {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      border-bottom: 1px solid var(--rule);
+      padding: 4px 0;
+    }
+
+    .title-rail {
+      display: flex;
+      align-items: center;
+      gap: 22px;
+      overflow-x: auto;
+      scrollbar-width: none;
+      flex: 1;
+      padding: 4px 2px;
+    }
+    .title-rail::-webkit-scrollbar { display: none; }
+
+    .title-rail-item {
+      background: none;
+      border: none;
+      color: var(--muted);
+      font-family: var(--font-ui);
+      font-size: 11px;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      white-space: nowrap;
+      cursor: pointer;
+      padding: 8px 4px;
+      min-height: 44px;
+      display: inline-flex;
+      align-items: center;
+      position: relative;
+      transition: color var(--t-micro) ease;
+    }
+
+    .title-rail-item:hover { color: var(--fg); }
+    .title-rail-item.active {
+      color: var(--fg);
+      font-weight: 500;
+    }
+    .title-rail-item.active::after {
+      content: '';
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 6px;
+      height: 1px;
+      background: currentColor;
+    }
+
+    /* Center Stage Floating Caption (Accessible & non-obstructive) */
+    .stage-caption {
+      position: relative;
+      z-index: 3;
+      pointer-events: none;
+      padding: 0 var(--gutter);
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      margin-top: auto;
+      margin-bottom: 12px;
+    }
+
+    .stage-title-block {
+      max-width: 420px;
+      pointer-events: auto;
+    }
+
+    .stage-dossier-name {
+      font-family: var(--font-display);
+      font-size: clamp(32px, 4.2vw, 56px);
+      font-weight: 400;
+      line-height: 1.03;
+      letter-spacing: -0.035em;
+      margin: 4px 0 6px;
+    }
+
+    .stage-dossier-meta {
+      font-family: var(--font-ui);
+      font-size: 11px;
+      color: var(--muted);
+      letter-spacing: 0.03em;
+      text-transform: uppercase;
+    }
+
+    @media (max-width: 899px) {
+      .stage-caption {
+        justify-content: center;
+        text-align: center;
+        margin-bottom: 8px;
+      }
+      .stage-title-block { max-width: 100%; }
+    }
+
+    /* Shelf Filter Drawer (Docked inside stage when Shelf view is active) */
+    .shelf-overlay-bar {
+      position: relative;
+      z-index: 3;
+      margin: 12px var(--gutter) auto;
+      padding: 14px 18px;
+      background: var(--scrim);
+      backdrop-filter: blur(6px);
+      border-top: 1px solid var(--rule);
+      border-bottom: 1px solid var(--rule);
+      display: none;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .shelf-overlay-bar.open { display: flex; }
+
+    .filter-row {
+      display: grid;
+      grid-template-columns: 1.4fr 1fr 1fr auto;
+      gap: 14px;
+      align-items: end;
+    }
+    @media (max-width: 900px) {
+      .filter-row { grid-template-columns: 1fr 1fr; }
+    }
+    @media (max-width: 520px) {
+      .filter-row { grid-template-columns: 1fr; }
+    }
+
+    .filter-field {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .editorial-input, .editorial-select {
+      width: 100%;
+      background: transparent;
+      border: none;
+      border-bottom: 1px solid var(--fg);
+      color: var(--fg);
+      font-family: var(--font-ui);
+      font-size: 12px;
+      padding: 8px 0;
+      border-radius: 0;
+    }
+    .editorial-select option {
+      background: var(--paper);
+      color: var(--ink);
+    }
+
+    .empty-shelf-notice {
+      padding: 12px 0;
+      border-top: 1px dotted var(--rule);
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    .empty-shelf-notice.visible { display: flex; }
+
+    /* Stage Bottom Controls */
+    .stage-chrome-bottom {
+      position: relative;
+      z-index: 3;
+      padding: 0 var(--gutter) max(14px, env(safe-area-inset-bottom));
+    }
+
+    .bottom-bar {
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      align-items: center;
+      border-top: 1px solid var(--rule);
+      padding-top: 8px;
+      gap: 12px;
+    }
+
+    .bottom-left {
+      justify-self: start;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .bottom-center {
+      justify-self: center;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .bottom-right {
+      justify-self: end;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    @media (max-width: 767px) {
+      .bottom-bar {
+        grid-template-columns: 1fr;
+        justify-items: center;
+        gap: 4px;
+      }
+      .bottom-left, .bottom-right { justify-self: center; }
+    }
+
+    /* ==========================================================================
+       READER VIEW (OPEN DOSSIER SPREAD OVER STAGE)
+       ========================================================================== */
+    .reader-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 40;
+      pointer-events: none;
+      opacity: 0;
+      visibility: hidden;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: max(16px, env(safe-area-inset-top)) var(--gutter) max(16px, env(safe-area-inset-bottom));
+      transition: opacity 320ms var(--ease-out), visibility 320ms;
+    }
+    .reader-overlay.open {
+      pointer-events: auto;
+      opacity: 1;
+      visibility: visible;
+      background: rgba(20, 18, 16, 0.45);
+    }
+
+    .reader-topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: var(--paper);
+      color: var(--ink);
+      padding: 4px 14px;
+      border: 1px solid var(--rule-light);
+      border-radius: 1px;
+    }
+
+    .reader-spread {
+      margin: auto;
+      width: min(940px, 100%);
+      max-height: 70svh;
+      background: #F6F3EB;
+      color: var(--ink);
+      border: 1px solid rgba(36, 34, 30, 0.25);
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.35);
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      overflow: hidden;
+      border-radius: 2px;
+      transform: translateY(14px);
+      transition: transform 420ms var(--ease-out);
+    }
+    .reader-overlay.open .reader-spread { transform: translateY(0); }
+
+    .reader-page {
+      padding: clamp(20px, 3vw, 38px);
+      overflow-y: auto;
+      max-height: 70svh;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 18px;
+    }
+    .reader-page.left {
+      border-right: 1px solid rgba(36, 34, 30, 0.16);
+      background: linear-gradient(to left, rgba(36, 34, 30, 0.04) 0%, transparent 8%);
+    }
+    .reader-page.right {
+      background: linear-gradient(to right, rgba(36, 34, 30, 0.03) 0%, transparent 8%);
+    }
+
+    @media (max-width: 767px) {
+      .reader-spread {
+        grid-template-columns: 1fr;
+        max-height: 68svh;
+      }
+      .reader-page.left {
+        border-right: none;
+        border-bottom: 1px solid rgba(36, 34, 30, 0.16);
+      }
+    }
+
+    .reader-h2 {
+      font-family: var(--font-display);
+      font-size: clamp(28px, 3vw, 40px);
+      font-weight: 400;
+      line-height: 1.06;
+      letter-spacing: -0.03em;
+      margin: 8px 0;
+    }
+
+    .reader-copy {
+      font-family: var(--font-body);
+      font-size: 17px;
+      line-height: 1.62;
+      color: var(--ink);
+      max-width: 60ch;
+      margin: 0;
+    }
+
+    .coverage-entry {
+      padding: 12px 0;
+      border-top: 1px dotted var(--rule-light);
+    }
+    .coverage-entry:last-child { border-bottom: 1px dotted var(--rule-light); }
+
+    .reader-bottombar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      background: var(--paper);
+      color: var(--ink);
+      padding: 4px 14px;
+      border: 1px solid var(--rule-light);
+      border-radius: 1px;
+    }
+
+    /* ==========================================================================
+       BELOW THE STAGE: EDITORIAL DETAIL & DOM DIRECTORY
+       ========================================================================== */
+    .editorial-section {
+      background: var(--paper);
+      color: var(--ink);
+      padding: 80px var(--gutter);
+      border-top: 1px solid var(--rule-light);
+    }
+
+    .content-max {
+      max-width: 1440px;
+      margin: 0 auto;
+    }
+
+    .detail-split {
+      display: grid;
+      grid-template-columns: 5fr 7fr;
+      gap: 48px;
+      align-items: start;
+    }
+    @media (max-width: 899px) {
+      .detail-split {
+        grid-template-columns: 1fr;
+        gap: 28px;
+      }
+    }
+
+    .detail-cover-frame {
+      position: sticky;
+      top: 32px;
+      aspect-ratio: 0.72;
+      max-width: 400px;
+      padding: 28px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      border-left: 12px solid rgba(0, 0, 0, 0.18);
+      border-radius: 2px;
+    }
+    @media (max-width: 899px) {
+      .detail-cover-frame { position: static; max-width: 280px; }
+    }
+
+    .section-heading {
+      font-family: var(--font-display);
+      font-size: clamp(38px, 5vw, 72px);
+      font-weight: 400;
+      line-height: 1.02;
+      letter-spacing: -0.035em;
+      margin: 10px 0 20px;
+    }
+
+    .editorial-lead {
+      font-family: var(--font-body);
+      font-size: clamp(20px, 2.2vw, 26px);
+      line-height: 1.4;
+      letter-spacing: -0.015em;
+      max-width: 680px;
+      margin: 0 0 28px;
+    }
+
+    .meta-table {
+      width: 100%;
+      max-width: 680px;
+      border-top: 1px solid var(--rule-light);
+      margin-bottom: 28px;
+    }
+
+    .meta-row {
+      display: grid;
+      grid-template-columns: 180px 1fr;
+      gap: 16px;
+      padding: 12px 0;
+      border-bottom: 1px dotted var(--rule-light);
+      font-size: 16px;
+    }
+    @media (max-width: 520px) {
+      .meta-row { grid-template-columns: 1fr; gap: 4px; }
+    }
+
+    /* Accessible DOM Title List (Fallback & Fast Scannability) */
+    .dom-index-list {
+      margin-top: 64px;
+      border-top: 1px solid var(--rule-light);
+      padding-top: 28px;
+    }
+
+    .dom-row {
+      display: grid;
+      grid-template-columns: 60px 1.2fr 1fr 1fr auto;
+      gap: 16px;
+      align-items: center;
+      padding: 14px 4px;
+      border-bottom: 1px dotted var(--rule-light);
+      cursor: pointer;
+      transition: background var(--t-micro) ease;
+    }
+    .dom-row:hover { background: rgba(36, 34, 30, 0.04); }
+    .dom-row.active { border-bottom: 1px solid var(--ink); }
+
+    @media (max-width: 767px) {
+      .dom-row {
+        grid-template-columns: 1fr auto;
+        gap: 6px;
+      }
+      .dom-row .hide-sm { display: none; }
+    }
+
+    /* ==========================================================================
+       DARK STAGE: KONTAK AGENSI & PENJADWALAN PRESSCON
+       ========================================================================== */
+    .night-section {
+      background: var(--night);
+      color: var(--light-ink);
+      padding: 88px var(--gutter);
+      border-top: 1px solid var(--rule-dark);
+    }
+
+    .night-grid {
+      display: grid;
+      grid-template-columns: 5fr 7fr;
+      gap: 56px;
+      border-top: 1px solid var(--rule-dark);
+      padding-top: 32px;
+    }
+    @media (max-width: 920px) {
+      .night-grid { grid-template-columns: 1fr; gap: 40px; }
+    }
+
+    .night-input, .night-select, .night-textarea {
+      width: 100%;
+      background: transparent;
+      border: none;
+      border-bottom: 1px solid var(--rule-dark);
+      color: var(--light-ink);
+      font-family: var(--font-ui);
+      font-size: 13px;
+      padding: 10px 0;
+      border-radius: 0;
+    }
+    .night-input:focus, .night-select:focus, .night-textarea:focus {
+      border-bottom-color: var(--light-ink);
+      outline: none;
+    }
+    .night-select option {
+      background: var(--night);
+      color: var(--light-ink);
+    }
+    .night-textarea {
+      font-family: var(--font-body);
+      font-size: 16px;
+      min-height: 76px;
+      resize: vertical;
+    }
+
+    .form-2col {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+    }
+    @media (max-width: 560px) {
+      .form-2col { grid-template-columns: 1fr; }
+    }
+
+    .schedule-ledger {
+      margin-top: 56px;
+      border-top: 1px solid var(--rule-dark);
+      padding-top: 24px;
+    }
+
+    .ledger-row {
+      display: grid;
+      grid-template-columns: 110px 1.3fr 1fr 1fr auto;
+      gap: 16px;
+      align-items: center;
+      padding: 14px 0;
+      border-bottom: 1px dotted var(--rule-dark);
+    }
+    @media (max-width: 820px) {
+      .ledger-row { grid-template-columns: 1fr; gap: 6px; }
+    }
+
+    /* ==========================================================================
+       MODAL DIALOG (KONTAK AGENSI & KONFIRMASI JADWAL)
+       ========================================================================== */
+    .dialog-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      background: rgba(20, 18, 16, 0.65);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .dialog-backdrop.open { display: flex; }
+
+    .dialog-panel {
+      width: min(560px, 100%);
+      background: var(--paper);
+      color: var(--ink);
+      border: 1px solid var(--ink);
+      border-radius: 2px;
+      padding: 28px;
+      max-height: 90svh;
+      overflow-y: auto;
+    }
+
+    /* ==========================================================================
+       FOOTER
+       ========================================================================== */
+    .site-footer {
+      background: var(--paper);
+      color: var(--ink);
+      padding: 72px var(--gutter) 36px;
+      border-top: 1px solid var(--rule-light);
+    }
+
+    .footer-manifesto {
+      font-family: var(--font-display);
+      font-size: clamp(24px, 3.2vw, 44px);
+      line-height: 1.15;
+      letter-spacing: -0.025em;
+      max-width: 880px;
+      margin: 18px 0 48px;
+    }
+
+    .footer-meta {
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 16px;
+      border-top: 1px dotted var(--rule-light);
+      padding-top: 18px;
+      color: var(--ink-muted);
+    }
+
+    .sr-live {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+    }
+
+    .toast-bar {
+      position: fixed;
+      bottom: 20px;
+      right: var(--gutter);
+      z-index: 80;
+      background: var(--ink);
+      color: var(--paper);
+      font-family: var(--font-ui);
+      font-size: 12px;
+      padding: 12px 18px;
+      border: 1px solid var(--paper);
+      opacity: 0;
+      transform: translateY(10px);
+      pointer-events: none;
+      transition: opacity 200ms ease, transform 200ms ease;
+    }
+    .toast-bar.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  </style>
+</head>
+<body>
+  <a href="#detail-section" class="skip-link">Lewati panggung 3D ke katalog &amp; detail jurnalis</a>
+  <div class="grain-overlay" aria-hidden="true"></div>
+  <div class="sr-live" id="sr-announcer" aria-live="polite" aria-atomic="true"></div>
+
+  <!-- =======================================================================
+       LAYER 0–3: CONTINUOUS 3D EDITORIAL STAGE
+       ======================================================================= -->
+  <section class="stage-shell" id="featured-stage" aria-label="Panggung Dossier Jurnalis">
+    <!-- Layer 0: Atmospheric Scenic Backdrops -->
+    <div class="backdrop-layer" aria-hidden="true">
+      <div class="backdrop-slot active" id="backdrop-a"></div>
+      <div class="backdrop-slot" id="backdrop-b"></div>
+    </div>
+
+    <!-- Layer 1: WebGL Canvas + Poster Fallback -->
+    <canvas id="webgl-canvas" aria-hidden="true"></canvas>
+    <div class="poster-fallback" id="poster-fallback"></div>
+
+    <!-- Layer 2: Subtle Legibility Scrim -->
+    <div class="stage-scrim" aria-hidden="true"></div>
+
+    <!-- Layer 3 Top: Header & Title Index -->
+    <div class="stage-chrome-top">
+      <header class="header-bar">
+        <a href="#featured-stage" class="brand-mark">PRESSBOOK</a>
+        <div class="header-context ui-label">[ KNOW THE PRESS · OWN YOUR CONNECTION ]</div>
+        <nav class="header-actions" aria-label="Navigasi utama">
+          <button type="button" class="ui-btn" id="btn-toggle-shelf" onclick="toggleShelfView()">[ Rak &amp; Filter ]</button>
+          <button type="button" class="ui-btn" onclick="openAgencyDialog()">[ Agensi ]</button>
+          <button type="button" class="ui-btn" id="nav-presscon-count" onclick="scrollToId('presscon-stage')">[ PressCon 0 ]</button>
+        </nav>
+      </header>
+
+      <div class="title-index-wrap" aria-label="Indeks Jurnalis">
+        <button type="button" class="ui-btn" aria-label="Jurnalis sebelumnya" onclick="stepSelection(-1)">[ ← ]</button>
+        <div class="title-rail" id="title-rail" role="tablist" aria-label="Daftar Jurnalis"></div>
+        <button type="button" class="ui-btn" aria-label="Jurnalis berikutnya" onclick="stepSelection(1)">[ → ]</button>
+      </div>
+    </div>
+
+    <!-- Shelf + Fitur 2 Filter Desk Drawer (Appears in Shelf View) -->
+    <div class="shelf-overlay-bar" id="shelf-filter-bar" role="region" aria-label="Filter Desk & Production House">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+        <span class="ui-label">[ Rak Semua Dossier — Filter Production House &amp; Bidang Liputan ]</span>
+        <div style="display:flex; gap:8px;">
+          <button type="button" class="ui-btn" onclick="resetFilters()">[ Reset Filter ]</button>
+          <button type="button" class="ui-btn" onclick="toggleShelfView(false)">[ Kembali ke Featured ]</button>
+        </div>
+      </div>
+
+      <div class="filter-row">
+        <div class="filter-field">
+          <label for="filter-search" class="ui-label">Kata Kunci (Nama / Topik Liputan / Kota)</label>
+          <input id="filter-search" type="text" class="editorial-input" placeholder="Ketik: Riset, Ekonomi, Kampus, AI..." />
+        </div>
+        <div class="filter-field">
+          <label for="filter-ph" class="ui-label">Production House (PH) / Media</label>
+          <select id="filter-ph" class="editorial-select">
+            <option value="ALL">Semua Production House</option>
+          </select>
+        </div>
+        <div class="filter-field">
+          <label for="filter-desk" class="ui-label">Bidang Liputan (Kategori)</label>
+          <select id="filter-desk" class="editorial-select">
+            <option value="ALL">Semua Bidang Liputan</option>
+          </select>
+        </div>
+        <button type="button" class="ui-btn bordered" onclick="scrollToId('dom-catalog')">[ Lihat Daftar Teks ↓ ]</button>
+      </div>
+
+      <!-- Flowchart: "Apakah jurnalis ditemukan? -> Tidak -> Ubah kata kunci atau bidang liputan" -->
+      <div class="empty-shelf-notice" id="empty-shelf-notice">
+        <div>
+          <span class="ui-label">[ Jurnalis Tidak Ditemukan ]</span>
+          <div style="font-size:15px; margin-top:4px;">Tidak ada profil yang cocok dengan kombinasi PH, bidang liputan, atau kata kunci tersebut.</div>
+        </div>
+        <button type="button" class="ui-btn solid" onclick="resetFilters()">Ubah Kata Kunci / Reset Filter</button>
+      </div>
+    </div>
+
+    <!-- Stage Caption (Selected Dossier Identity) -->
+    <div class="stage-caption" id="stage-caption">
+      <div class="stage-title-block">
+        <div class="ui-label" id="stage-ph-label">KOMPASTV · POLITIK &amp; KEBIJAKAN</div>
+        <h1 class="stage-dossier-name" id="stage-dossier-name">Raka Pratama</h1>
+        <div class="stage-dossier-meta" id="stage-dossier-meta">Senior Political Correspondent · Jakarta</div>
+      </div>
+    </div>
+
+    <!-- Layer 3 Bottom Controls -->
+    <div class="stage-chrome-bottom">
+      <div class="bottom-bar">
+        <div class="bottom-left">
+          <span class="ui-label" id="stage-counter">[ 01 / 08 ]</span>
+          <button type="button" class="ui-btn" id="btn-reduced-motion" onclick="toggleReducedMotion()">[ Motion: On ]</button>
+        </div>
+
+        <div class="bottom-center">
+          <button type="button" class="ui-btn bordered" id="btn-open-dossier" onclick="openReader()">Open dossier [+]</button>
+          <button type="button" class="ui-btn" onclick="scrollToId('detail-section')">View details [+]</button>
+          <button type="button" class="ui-btn" onclick="scrollToId('presscon-stage')">↓ Jadwal PressCon</button>
+        </div>
+
+        <div class="bottom-right">
+          <button type="button" class="ui-btn" id="btn-light-preset" onclick="cycleLightPreset()">[ Light: Daylight ]</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- =======================================================================
+       READER OVERLAY: OPEN DOSSIER SPREAD (PROFIL + RIWAYAT LIPUTAN)
+       ======================================================================= -->
+  <div class="reader-overlay" id="reader-overlay" role="dialog" aria-modal="true" aria-labelledby="reader-title">
+    <div class="reader-topbar">
+      <button type="button" class="ui-btn" onclick="closeReader()">[ ← Kembali ke Stage ]</button>
+      <span class="ui-label" id="reader-title">DOSSIER JURNALIS</span>
+      <button type="button" class="ui-btn" onclick="closeReader()">Close [×]</button>
+    </div>
+
+    <div class="reader-spread" id="reader-spread">
+      <article class="reader-page left" id="reader-page-left"></article>
+      <article class="reader-page right" id="reader-page-right"></article>
+    </div>
+
+    <div class="reader-bottombar">
+      <div style="display:flex; align-items:center; gap:8px;">
+        <button type="button" class="ui-btn" id="btn-prev-page" onclick="turnReaderPage(-1)">[ ← ]</button>
+        <span class="ui-label" id="reader-page-readout">01–02 / 04</span>
+        <button type="button" class="ui-btn" id="btn-next-page" onclick="turnReaderPage(1)">[ → ]</button>
+      </div>
+      <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+        <button type="button" class="ui-btn bordered" onclick="closeReader(); openAgencyDialog();">Hubungi Agensi [+]</button>
+        <button type="button" class="ui-btn solid" onclick="closeReader(); preparePressconFromSelected();">Jadwalkan PressCon [+]</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =======================================================================
+       BELOW THE STAGE: EDITORIAL DETAIL (5/7 SPLIT) & ACCESSIBLE DOM DIRECTORY
+       ======================================================================= -->
+  <main id="detail-section" class="editorial-section">
+    <div class="content-max">
+      <div class="detail-split" id="detail-split">
+        <!-- Populated dynamically for selected journalist -->
+      </div>
+
+      <!-- Accessible DOM Fallback / Complete Catalog List -->
+      <section id="dom-catalog" class="dom-index-list" aria-label="Direktori Lengkap Jurnalis">
+        <div style="display:flex; justify-content:space-between; align-items:baseline; flex-wrap:wrap; gap:12px; margin-bottom:18px;">
+          <div>
+            <span class="ui-label">[ Katalog Teks &amp; Akses Cepat ]</span>
+            <h2 class="section-heading" style="margin:6px 0 0;">Daftar Jurnalis Terkurasi</h2>
+          </div>
+          <span class="ui-label" id="dom-count-label">Menampilkan 8 Profil</span>
+        </div>
+        <div id="dom-rows-container"></div>
+      </section>
+    </div>
+  </main>
+
+  <!-- =======================================================================
+       DARK STAGE: KONTAK AGENSI PENYALUR & PENJADWALAN PRESSCON (LOCALSTORAGE)
+       ======================================================================= -->
+  <section id="presscon-stage" class="night-section" aria-label="Agensi Penyalur dan Penjadwalan PressCon">
+    <div class="content-max">
+      <span class="ui-label" style="color:var(--light-muted);">[ Fitur 3 &amp; Alur Penjadwalan — Layanan Resmi PressBook ]</span>
+      <h2 class="section-heading">Agensi &amp; PressCon:</h2>
+
+      <div class="night-grid">
+        <!-- Agency Contact Details -->
+        <div>
+          <span class="ui-label" style="color:var(--light-muted);">[ Informasi Kontak Agensi Penyalur ]</span>
+          <p class="editorial-lead" style="margin-top:14px; color:var(--light-ink);">
+            Setiap jurnalis di katalog PressBook terhubung melalui meja agensi terverifikasi untuk memastikan kesesuaian topik liputan dan ketepatan waktu undangan pers.
+          </p>
+
+          <div style="border-top:1px solid var(--rule-dark); margin-bottom:24px;">
+            <div class="meta-row" style="border-color:var(--rule-dark);">
+              <span class="ui-label" style="color:var(--light-muted);">PIC Penyalur</span>
+              <span>Nadia Kartika — Media Liaison Lead</span>
+            </div>
+            <div class="meta-row" style="border-color:var(--rule-dark);">
+              <span class="ui-label" style="color:var(--light-muted);">WhatsApp Desk</span>
+              <span>+62 811-9400-2026</span>
+            </div>
+            <div class="meta-row" style="border-color:var(--rule-dark);">
+              <span class="ui-label" style="color:var(--light-muted);">Email Redaksi</span>
+              <span>desk@pressbook.id</span>
+            </div>
+            <div class="meta-row" style="border-color:var(--rule-dark);">
+              <span class="ui-label" style="color:var(--light-muted);">Jam Operasional</span>
+              <span>Senin–Sabtu · 08.00–20.00 WIB</span>
+            </div>
+          </div>
+
+          <div style="display:flex; flex-wrap:wrap; gap:10px;">
+            <button type="button" class="ui-btn bordered" style="color:var(--light-ink);" onclick="openAgencyDialog()">Hubungi Agensi [+]</button>
+            <button type="button" class="ui-btn" style="color:var(--light-muted);" onclick="copyAgencyInfo()">Salin Kontak</button>
+          </div>
+        </div>
+
+        <!-- PressCon Form -->
+        <div>
+          <span class="ui-label" style="color:var(--light-muted);">[ Input Tanggal, Jam &amp; Informasi PressCon ]</span>
+          <form id="presscon-form" style="margin-top:18px; display:flex; flex-direction:column; gap:20px;">
+            <div class="form-2col">
+              <div class="filter-field">
+                <label for="pc-title" class="ui-label" style="color:var(--light-muted);">Judul Acara / PressCon</label>
+                <input id="pc-title" type="text" required class="night-input" placeholder="Peluncuran Riset Nasional 2026" />
+              </div>
+              <div class="filter-field">
+                <label for="pc-org" class="ui-label" style="color:var(--light-muted);">Instansi / Kampus / Konsultan PR</label>
+                <input id="pc-org" type="text" required class="night-input" placeholder="Humas Universitas Nusantara" />
+              </div>
+            </div>
+
+            <div class="form-2col">
+              <div class="filter-field">
+                <label for="pc-target" class="ui-label" style="color:var(--light-muted);">Jurnalis &amp; PH Sasaran</label>
+                <select id="pc-target" class="night-select"></select>
+              </div>
+              <div class="filter-field">
+                <label for="pc-location" class="ui-label" style="color:var(--light-muted);">Lokasi / Tautan Hybrid</label>
+                <input id="pc-location" type="text" required class="night-input" placeholder="Aula Utama / Zoom Meeting" />
+              </div>
+            </div>
+
+            <div class="form-2col">
+              <div class="filter-field">
+                <label for="pc-date" class="ui-label" style="color:var(--light-muted);">Tanggal PressCon</label>
+                <input id="pc-date" type="date" required class="night-input" />
+              </div>
+              <div class="filter-field">
+                <label for="pc-time" class="ui-label" style="color:var(--light-muted);">Jam (WIB)</label>
+                <input id="pc-time" type="time" required class="night-input" />
+              </div>
+            </div>
+
+            <div class="filter-field">
+              <label for="pc-brief" class="ui-label" style="color:var(--light-muted);">Informasi &amp; Brief PressCon</label>
+              <textarea id="pc-brief" required class="night-textarea" placeholder="Ringkasan rilis, daftar narasumber utama, dan kebutuhan wawancara..."></textarea>
+            </div>
+
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px;">
+              <span class="ui-label" style="color:var(--light-muted);">* Tersimpan secara lokal di browser (LocalStorage)</span>
+              <button type="submit" class="ui-btn bordered" style="background:var(--light-ink); color:var(--night); border-color:var(--light-ink);">Simpan &amp; Konfirmasi Jadwal [+]</button>
+            </div>
+          </form>
+        </div>
+      </div>
+
+      <!-- Saved PressCon Ledger -->
+      <div class="schedule-ledger">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; margin-bottom:14px;">
+          <span class="ui-label" id="ledger-heading">[ Konfirmasi &amp; Riwayat Jadwal PressCon (0) ]</span>
+          <button type="button" class="ui-btn" style="color:var(--light-muted);" onclick="clearSchedules()">[ Hapus Semua Jadwal ]</button>
+        </div>
+        <div id="schedule-ledger-rows"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- =======================================================================
+       FOOTER
+       ======================================================================= -->
+  <footer class="site-footer">
+    <div class="content-max">
+      <span class="ui-label" style="color:var(--ink-muted);">[ PressBook Manifesto ]</span>
+      <p class="footer-manifesto">
+        Menggantikan daftar kontak acak dengan perpustakaan dossier visual: setiap jurnalis, asal Production House, dan rekam jejak liputannya terarsip utuh dalam satu pengalaman membaca yang tenang dan presisi.
+      </p>
+      <div class="footer-meta ui-label">
+        <span>© 2026 PressBook — Know The Press. Own Your Connection.</span>
+        <span>Humas Instansi, Kampus &amp; Konsultan PR · Static LocalStorage Architecture</span>
+      </div>
+    </div>
+  </footer>
+
+  <!-- =======================================================================
+       MODAL DIALOG (KONTAK AGENSI & KONFIRMASI JADWAL)
+       ======================================================================= -->
+  <div class="dialog-backdrop" id="dialog-backdrop" role="dialog" aria-modal="true" aria-labelledby="dialog-title">
+    <div class="dialog-panel">
+      <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid var(--rule-light); padding-bottom:10px; margin-bottom:18px;">
+        <span class="ui-label" id="dialog-title">[ Informasi ]</span>
+        <button type="button" class="ui-btn" onclick="closeDialog()">Close [×]</button>
+      </div>
+      <div id="dialog-content"></div>
+    </div>
+  </div>
+
+  <div class="toast-bar" id="toast-bar"></div>
+
+  <!-- Three.js r128 (with automatic fallback to PosterFallback if offline/no WebGL) -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+
+  <script>
+    /* =========================================================================
+       DATA CATALOG: JURNALIS, PH, DESK, DAN RIWAYAT LIPUTAN
+       ========================================================================= */
+    const DOSSIERS = [
+      {
+        id: 'jrn-01',
+        slug: 'raka-pratama',
+        name: 'Raka Pratama',
+        ph: 'KompasTV',
+        desk: 'Politik & Kebijakan',
+        role: 'Senior Political Correspondent',
+        city: 'Jakarta',
+        experience: '9 Tahun',
+        thickness: 0.095,
+        theme: {
+          background: '#EBE7DC',
+          foreground: '#24221E',
+          muted: '#625D53',
+          accent: '#304B85',
+          coverBg: '#223354',
+          coverFg: '#F4E8C1',
+          foil: '#C5A66A',
+          scrim: 'rgba(235, 231, 220, 0.72)'
+        },
+        summary: 'Meliput kebijakan publik, regulasi pendidikan tinggi, serta koordinasi lintas kementerian dengan format wawancara mendalam dan siaran langsung.',
+        coverage: [
+          { date: '14 Feb 2026', format: 'Siaran Khusus', title: 'Evaluasi Tata Kelola Dana Riset Perguruan Tinggi Negeri', note: 'Liputan 12 menit bersama pimpinan rektorat dan Kemenristek.' },
+          { date: '28 Jan 2026', format: 'Laporan Lapangan', title: 'Peta Jalan Transparansi Pengadaan Digital Instansi Daerah', note: 'Analisis kebijakan lintas kementerian dan pemda.' },
+          { date: '10 Jan 2026', format: 'Talkshow', title: 'Menakar Kesiapan Regulasi AI di Sektor Publik Indonesia', note: 'Panel diskusi bersama praktisi hukum teknologi.' }
+        ]
+      },
+      {
+        id: 'jrn-02',
+        slug: 'alya-saraswati',
+        name: 'Alya Saraswati',
+        ph: 'Tempo Media',
+        desk: 'Pendidikan & Kampus',
+        role: 'Investigative Education Reporter',
+        city: 'Jakarta / Yogyakarta',
+        experience: '7 Tahun',
+        thickness: 0.11,
+        theme: {
+          background: '#E8ECE6',
+          foreground: '#20241E',
+          muted: '#555D49',
+          accent: '#555D49',
+          coverBg: '#3D4837',
+          coverFg: '#F2EFE6',
+          foil: '#D6BE88',
+          scrim: 'rgba(232, 236, 230, 0.72)'
+        },
+        summary: 'Spesialis liputan ekosistem kampus, hilirisasi riset akademik, beasiswa internasional, dan akuntabilitas tata kelola lembaga pendidikan.',
+        coverage: [
+          { date: '20 Feb 2026', format: 'Liputan Mendalam', title: 'Hilirisasi Riset Kampus: Mengapa Hanya 12% Menembus Industri?', note: 'Investigasi kolaborasi 8 laboratorium universitas negeri.' },
+          { date: '02 Feb 2026', format: 'Artikel Feature', title: 'Model Inkubator Startup Mahasiswa di Kampus Vokasi', note: 'Profil 5 program kewirausahaan kampus unggulan.' },
+          { date: '18 Des 2025', format: 'Podcast Redaksi', title: 'Masa Depan Kurikulum Adaptif di Era Otomasi', note: 'Wawancara eksklusif pimpinan perguruan tinggi.' }
+        ]
+      },
+      {
+        id: 'jrn-03',
+        slug: 'dimas-wijaya',
+        name: 'Dimas Wijaya',
+        ph: 'Katadata',
+        desk: 'Ekonomi & Bisnis',
+        role: 'Data & Macroeconomy Journalist',
+        city: 'Jakarta',
+        experience: '6 Tahun',
+        thickness: 0.08,
+        theme: {
+          background: '#EFE8DF',
+          foreground: '#24221E',
+          muted: '#6E5B4B',
+          accent: '#A27151',
+          coverBg: '#6B442E',
+          coverFg: '#F4EDE2',
+          foil: '#E0C084',
+          scrim: 'rgba(239, 232, 223, 0.72)'
+        },
+        summary: 'Mengolah data makroekonomi, laporan ESG korporasi, dan tren pendanaan industri kreatif menjadi jurnalisme visual berbasis data.',
+        coverage: [
+          { date: '22 Feb 2026', format: 'Infografis & Riset', title: 'Proyeksi Investasi Hijau & Transisi Energi Korporasi 2026', note: 'Berbasis analisis laporan keuangan 40 emiten.' },
+          { date: '05 Feb 2026', format: 'Artikel Analisis', title: 'Dampak Efisiensi Rantai Pasok pada Margin UMKM Manufaktur', note: 'Studi kasus klaster industri Jawa Barat.' }
+        ]
+      },
+      {
+        id: 'jrn-04',
+        slug: 'clara-kusuma',
+        name: 'Clara Kusuma',
+        ph: 'Tech in Asia ID',
+        desk: 'Teknologi & Startup',
+        role: 'Tech & Venture Beat Reporter',
+        city: 'Jakarta / Bandung',
+        experience: '5 Tahun',
+        thickness: 0.072,
+        theme: {
+          background: '#ECE8EA',
+          foreground: '#241E22',
+          muted: '#665860',
+          accent: '#6D3448',
+          coverBg: '#4C2131',
+          coverFg: '#F5DCE4',
+          foil: '#E8B4C6',
+          scrim: 'rgba(236, 232, 234, 0.72)'
+        },
+        summary: 'Meliput pendanaan startup B2B, transformasi kecerdasan buatan di perusahaan lokal, serta peluncuran produk teknologi.',
+        coverage: [
+          { date: '25 Feb 2026', format: 'Eksklusif', title: 'Bagaimana SaaS Lokal Bertahan dengan Model Profitabilitas Ramping', note: 'Wawancara mendalam bersama 6 founder seri A–B.' },
+          { date: '11 Feb 2026', format: 'Product Spotlight', title: 'Adopsi AI Agent di Layanan Pelanggan Perbankan Indonesia', note: 'Uji coba langsung implementasi sistem.' },
+          { date: '19 Jan 2026', format: 'Laporan Khusus', title: 'Peta Talenta Engineering Lulusan Kampus Teknologi 2026', note: 'Survei rekrutmen 120 perusahaan teknologi.' }
+        ]
+      },
+      {
+        id: 'jrn-05',
+        slug: 'bagas-mahendra',
+        name: 'Bagas Mahendra',
+        ph: 'Narasi TV',
+        desk: 'Budaya & Gaya Hidup',
+        role: 'Documentary Producer & Host',
+        city: 'Bandung',
+        experience: '8 Tahun',
+        thickness: 0.105,
+        theme: {
+          background: '#E6EAEF',
+          foreground: '#1E232A',
+          muted: '#536875',
+          accent: '#536875',
+          coverBg: '#2C3F4D',
+          coverFg: '#EBF0F4',
+          foil: '#C5A66A',
+          scrim: 'rgba(230, 234, 239, 0.74)'
+        },
+        summary: 'Memproduksi dokumenter pendek bertema komunitas urban, arsitektur publik, seni kontemporer, serta ruang budaya kampus.',
+        coverage: [
+          { date: '17 Feb 2026', format: 'Mini Dokumenter', title: 'Ruang Ketiga Anak Muda: Dari Perpustakaan Hingga Kolektif Musik', note: 'Produksi video sinematik 14 menit.' },
+          { date: '29 Jan 2026', format: 'Video Essay', title: 'Revitalisasi Kawasan Cagar Budaya untuk Ekonomi Kreatif', note: 'Liputan lintas kota Bandung–Semarang.' }
+        ]
+      },
+      {
+        id: 'jrn-06',
+        slug: 'sinta-dewi',
+        name: 'Sinta Dewi',
+        ph: 'CNN Indonesia',
+        desk: 'Ekonomi & Bisnis',
+        role: 'Corporate & Market Anchor',
+        city: 'Jakarta',
+        experience: '10 Tahun',
+        thickness: 0.115,
+        theme: {
+          background: '#E8E7E0',
+          foreground: '#191715',
+          muted: '#5D5850',
+          accent: '#191715',
+          coverBg: '#1C1B19',
+          coverFg: '#F4F0E8',
+          foil: '#D6B87A',
+          scrim: 'rgba(232, 231, 224, 0.74)'
+        },
+        summary: 'Membawakan berita pasar modal, aksi korporasi, konferensi pers BUMN, dan wawancara langsung para pimpinan industri.',
+        coverage: [
+          { date: '24 Feb 2026', format: 'Live Interview', title: 'Strategi Ekspansi Regional Perusahaan Logistik Nasional', note: 'Siaran langsung segmen utama.' },
+          { date: '08 Feb 2026', format: 'Berita Utama', title: 'Konsolidasi Perbankan Digital dan Perlindungan Konsumen', note: 'Melibatkan narasumber OJK & asosiasi.' }
+        ]
+      },
+      {
+        id: 'jrn-07',
+        slug: 'farhan-hakim',
+        name: 'Farhan Hakim',
+        ph: 'Tirto.id',
+        desk: 'Teknologi & Startup',
+        role: 'Digital Culture & Privacy Writer',
+        city: 'Yogyakarta',
+        experience: '6 Tahun',
+        thickness: 0.085,
+        theme: {
+          background: '#EAE7E2',
+          foreground: '#24221E',
+          muted: '#625D53',
+          accent: '#4B4453',
+          coverBg: '#373242',
+          coverFg: '#EFECE6',
+          foil: '#DBC895',
+          scrim: 'rgba(234, 231, 226, 0.72)'
+        },
+        summary: 'Menulis laporan mendalam tentang keamanan siber, privasi data warga, serta dampak sosial platform digital di institusi.',
+        coverage: [
+          { date: '19 Feb 2026', format: 'Deep Dive', title: 'Audit Kesiapan Perlindungan Data Pribadi di Lembaga Pendidikan', note: 'Mengulas kepatuhan UU PDP di 15 institusi.' },
+          { date: '03 Feb 2026', format: 'Artikel', title: 'Ekosistem Open Source Lokal yang Menggerakkan Infrastruktur Publik', note: 'Profil kontributor perangkat lunak terbuka.' }
+        ]
+      },
+      {
+        id: 'jrn-08',
+        slug: 'nadia-putri',
+        name: 'Nadia Putri',
+        ph: 'Detik Network',
+        desk: 'Pendidikan & Kampus',
+        role: 'Campus & Youth Lifestyle Editor',
+        city: 'Surabaya',
+        experience: '5 Tahun',
+        thickness: 0.075,
+        theme: {
+          background: '#ECECE2',
+          foreground: '#24221E',
+          muted: '#5C5A4C',
+          accent: '#6A6A42',
+          coverBg: '#5A5B39',
+          coverFg: '#F7F6EE',
+          foil: '#E8DEAA',
+          scrim: 'rgba(236, 236, 226, 0.72)'
+        },
+        summary: 'Aktif meliput agenda kemahasiswaan, festival inovasi daerah, pengabdian masyarakat, dan rilis resmi kampus secara cepat.',
+        coverage: [
+          { date: '26 Feb 2026', format: 'Artikel Cepat', title: 'Tim Robotik Mahasiswa Jatim Raih Penghargaan Inovasi Regional', note: 'Rilis liputan + galeri foto lapangan.' },
+          { date: '12 Feb 2026', format: 'Liputan Acara', title: 'Forum Humas Perguruan Tinggi Bahas Mitigasi Krisis Digital', note: 'Wawancara 4 narasumber utama.' }
+        ]
+      }
+    ];
+
+    /* =========================================================================
+       STATE MACHINE (DESIGN.MD §8)
+       ========================================================================= */
+    const STORAGE_SCHEDULES = 'pressbook_presscon_v2';
+    const STORAGE_LIGHT = 'pressbook_light_preset';
+
+    const state = {
+      view: 'featured', // 'featured' | 'shelf' | 'opening' | 'reader' | 'closing'
+      selectedId: DOSSIERS[0].id,
+      requestedId: null,
+      hoveredId: null,
+      pageIndex: 0, // 0 = Pages 1-2, 1 = Pages 3-4
+      light: localStorage.getItem(STORAGE_LIGHT) || 'daylight',
+      reducedMotion: window.matchMedia('(prefers-reduced-motion: reduce)').matches,
+      transitioning: false,
+      search: '',
+      phFilter: 'ALL',
+      deskFilter: 'ALL',
+      schedules: loadSchedules(),
+      webglReady: false,
+      activeBackdrop: 'a'
+    };
+
+    function loadSchedules() {
+      try {
+        const raw = localStorage.getItem(STORAGE_SCHEDULES);
+        return raw ? JSON.parse(raw) : [];
+      } catch {
+        return [];
+      }
+    }
+
+    function saveSchedules() {
+      try {
+        localStorage.setItem(STORAGE_SCHEDULES, JSON.stringify(state.schedules));
+      } catch {}
+      renderScheduleLedger();
+    }
+
+    function getFilteredDossiers() {
+      const q = state.search.trim().toLowerCase();
+      return DOSSIERS.filter(d => {
+        const okPH = state.phFilter === 'ALL' || d.ph === state.phFilter;
+        const okDesk = state.deskFilter === 'ALL' || d.desk === state.deskFilter;
+        const okQ = !q ||
+          d.name.toLowerCase().includes(q) ||
+          d.ph.toLowerCase().includes(q) ||
+          d.desk.toLowerCase().includes(q) ||
+          d.city.toLowerCase().includes(q) ||
+          d.summary.toLowerCase().includes(q) ||
+          d.coverage.some(c => c.title.toLowerCase().includes(q));
+        return okPH && okDesk && okQ;
+      });
+    }
+
+    function getSelectedDossier() {
+      return DOSSIERS.find(d => d.id === state.selectedId) || DOSSIERS[0];
+    }
+
+    /* =========================================================================
+       SCENIC BACKDROP GENERATOR (ORIGINAL PROCEDURAL LANDSCAPE SVG ARTWORK)
+       ========================================================================= */
+    function buildScenicDataUri(item) {
+      const { background, accent, coverBg, foil } = item.theme;
+      const svg = `
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice">
+          <defs>
+            <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="${background}" />
+              <stop offset="100%" stop-color="${accent}" stop-opacity="0.18" />
+            </linearGradient>
+            <radialGradient id="sun" cx="68%" cy="32%" r="42%">
+              <stop offset="0%" stop-color="${foil}" stop-opacity="0.34" />
+              <stop offset="100%" stop-color="${background}" stop-opacity="0" />
+            </radialGradient>
+          </defs>
+          <rect width="1440" height="900" fill="url(#sky)" />
+          <rect width="1440" height="900" fill="url(#sun)" />
+          <path d="M0 640 Q 340 530 720 610 T 1440 580 L 1440 900 L 0 900 Z" fill="${accent}" fill-opacity="0.12" />
+          <path d="M0 730 Q 420 670 860 725 T 1440 700 L 1440 900 L 0 900 Z" fill="${coverBg}" fill-opacity="0.13" />
+          <line x1="0" y1="680" x2="1440" y2="680" stroke="${coverBg}" stroke-opacity="0.08" stroke-width="1" />
+        </svg>
+      `;
+      return `url("data:image/svg+xml;utf8,${encodeURIComponent(svg)}")`;
+    }
+
+    function applyThemeAndBackdrop(item) {
+      const root = document.documentElement;
+      root.style.setProperty('--bg', item.theme.background);
+      root.style.setProperty('--fg', item.theme.foreground);
+      root.style.setProperty('--muted', item.theme.muted);
+      root.style.setProperty('--scrim', item.theme.scrim);
+
+      const nextSlot = state.activeBackdrop === 'a' ? 'b' : 'a';
+      const curEl = document.getElementById(`backdrop-${state.activeBackdrop}`);
+      const nextEl = document.getElementById(`backdrop-${nextSlot}`);
+      nextEl.style.backgroundImage = buildScenicDataUri(item);
+      nextEl.classList.add('active');
+      curEl.classList.remove('active');
+      state.activeBackdrop = nextSlot;
+    }
+
+    /* =========================================================================
+       THREE.JS 3D DOSSIER SCENE (WITH POSTER FALLBACK)
+       ========================================================================= */
+    let scene, camera, renderer, keyLight, fillLight, rimLight, raycaster, pointer;
+    let bookGroups = [];
+    let activeFlipPivot = null;
+    let activeFlipGeom = null;
+    let shelfPan = 0;
+    let targetShelfPan = 0;
+    let pointerOffset = { x: 0, y: 0 };
+    let isDraggingShelf = false;
+    let dragStartX = 0;
+    let dragMoved = false;
+
+    const LIGHT_PRESETS = {
+      daylight: { keyColor: 0xfff8ee, keyInt: 1.35, fillColor: 0xdce7f5, fillInt: 0.65, exp: 1.05, label: 'Daylight' },
+      warm:     { keyColor: 0xffd7a3, keyInt: 1.45, fillColor: 0xe8d5c0, fillInt: 0.55, exp: 0.98, label: 'Warm' },
+      dusk:     { keyColor: 0xb9c7e6, keyInt: 1.05, fillColor: 0x6b7085, fillInt: 0.45, exp: 0.84, label: 'Dusk' }
+    };
+
+    const currentLightVals = { ...LIGHT_PRESETS[state.light], kr: 1, kg: 0.97, kb: 0.93 };
+
+    function makeCoverTexture(item) {
+      const canvas = document.createElement('canvas');
+      canvas.width = 512;
+      canvas.height = 730;
+      const ctx = canvas.getContext('2d');
+
+      ctx.fillStyle = item.theme.coverBg;
+      ctx.fillRect(0, 0, 512, 730);
+
+      // Subtle cloth weave lines
+      ctx.strokeStyle = 'rgba(255,255,255,0.035)';
+      ctx.lineWidth = 1;
+      for (let y = 0; y < 730; y += 6) {
+        ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(512, y); ctx.stroke();
+      }
+
+      // Editorial frame rule
+      ctx.strokeStyle = item.theme.foil;
+      ctx.lineWidth = 2;
+      ctx.strokeRect(34, 34, 444, 662);
+
+      // Top PH badge
+      ctx.fillStyle = item.theme.foil;
+      ctx.font = '500 18px "IBM Plex Mono", monospace';
+      ctx.fillText(item.ph.toUpperCase(), 58, 86);
+
+      ctx.fillStyle = item.theme.coverFg;
+      ctx.globalAlpha = 0.72;
+      ctx.font = '400 15px "IBM Plex Mono", monospace';
+      ctx.fillText(item.desk.toUpperCase(), 58, 114);
+      ctx.globalAlpha = 1;
+
+      // Journalist Name (Wrapped Serif)
+      ctx.fillStyle = item.theme.coverFg;
+      ctx.font = '400 62px "Newsreader", Georgia, serif';
+      const words = item.name.split(' ');
+      let yPos = 290;
+      words.forEach(w => {
+        ctx.fillText(w, 58, yPos);
+        yPos += 68;
+      });
+
+      // Role & Coverage Count
+      ctx.fillStyle = item.theme.foil;
+      ctx.fillRect(58, 460, 120, 2);
+
+      ctx.fillStyle = item.theme.coverFg;
+      ctx.font = '400 20px "Source Serif 4", Georgia, serif';
+      ctx.fillText(item.role, 58, 505);
+
+      ctx.globalAlpha = 0.78;
+      ctx.font = '400 16px "IBM Plex Mono", monospace';
+      ctx.fillText(`${item.city.toUpperCase()} · ${item.coverage.length} LIPUTAN`, 58, 650);
+      ctx.globalAlpha = 1;
+
+      const tex = new THREE.CanvasTexture(canvas);
+      tex.encoding = THREE.sRGBEncoding;
+      return tex;
+    }
+
+    function makeSpineTexture(item) {
+      const canvas = document.createElement('canvas');
+      canvas.width = 128;
+      canvas.height = 730;
+      const ctx = canvas.getContext('2d');
+
+      ctx.fillStyle = item.theme.coverBg;
+      ctx.fillRect(0, 0, 128, 730);
+
+      ctx.fillStyle = item.theme.foil;
+      ctx.fillRect(16, 40, 96, 3);
+      ctx.fillRect(16, 687, 96, 3);
+
+      ctx.save();
+      ctx.translate(64, 365);
+      ctx.rotate(-Math.PI / 2);
+      ctx.fillStyle = item.theme.coverFg;
+      ctx.font = '400 32px "Newsreader", Georgia, serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(item.name, 0, 0);
+      ctx.restore();
+
+      const tex = new THREE.CanvasTexture(canvas);
+      tex.encoding = THREE.sRGBEncoding;
+      return tex;
+    }
+
+    function makePaperEdgeTexture() {
+      const canvas = document.createElement('canvas');
+      canvas.width = 64;
+      canvas.height = 256;
+      const ctx = canvas.getContext('2d');
+      ctx.fillStyle = '#EAE4D6';
+      ctx.fillRect(0, 0, 64, 256);
+      ctx.fillStyle = 'rgba(36, 34, 30, 0.08)';
+      for (let x = 0; x < 64; x += 3) {
+        ctx.fillRect(x, 0, 1, 256);
+      }
+      const tex = new THREE.CanvasTexture(canvas);
+      tex.encoding = THREE.sRGBEncoding;
+      return tex;
+    }
+
+    function makeInnerPageTexture(item, side) {
+      const canvas = document.createElement('canvas');
+      canvas.width = 512;
+      canvas.height = 720;
+      const ctx = canvas.getContext('2d');
+      ctx.fillStyle = '#F5F1E8';
+      ctx.fillRect(0, 0, 512, 720);
+
+      ctx.fillStyle = '#625D53';
+      ctx.font = '400 14px "IBM Plex Mono", monospace';
+      ctx.fillText(side === 'left' ? `${item.ph.toUpperCase()} // PROFIL` : 'RIWAYAT LIPUTAN', 44, 58);
+
+      ctx.strokeStyle = 'rgba(36,34,30,0.22)';
+      ctx.beginPath(); ctx.moveTo(44, 72); ctx.lineTo(468, 72); ctx.stroke();
+
+      ctx.fillStyle = '#24221E';
+      if (side === 'left') {
+        ctx.font = '400 40px "Newsreader", Georgia, serif';
+        ctx.fillText(item.name, 44, 130);
+        ctx.font = '400 18px "Source Serif 4", Georgia, serif';
+        wrapCanvasText(ctx, item.summary, 44, 185, 420, 28);
+      } else {
+        let y = 124;
+        item.coverage.slice(0, 3).forEach(c => {
+          ctx.fillStyle = '#625D53';
+          ctx.font = '400 13px "IBM Plex Mono", monospace';
+          ctx.fillText(`${c.date} · ${c.format}`, 44, y);
+          ctx.fillStyle = '#24221E';
+          ctx.font = '500 18px "Source Serif 4", Georgia, serif';
+          y = wrapCanvasText(ctx, c.title, 44, y + 26, 420, 24) + 28;
+        });
+      }
+
+      const tex = new THREE.CanvasTexture(canvas);
+      tex.encoding = THREE.sRGBEncoding;
+      return tex;
+    }
+
+    function wrapCanvasText(ctx, text, x, y, maxWidth, lineHeight) {
+      const words = text.split(' ');
+      let line = '';
+      for (let n = 0; n < words.length; n++) {
+        const testLine = line + words[n] + ' ';
+        if (ctx.measureText(testLine).width > maxWidth && n > 0) {
+          ctx.fillText(line, x, y);
+          line = words[n] + ' ';
+          y += lineHeight;
+        } else {
+          line = testLine;
+        }
+      }
+      ctx.fillText(line, x, y);
+      return y;
+    }
+
+    function initWebGLScene() {
+      const canvas = document.getElementById('webgl-canvas');
+      if (typeof THREE === 'undefined') {
+        enablePosterFallback();
+        return;
+      }
+
+      try {
+        renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.75));
+        renderer.setSize(canvas.clientWidth, canvas.clientHeight, false);
+        renderer.outputEncoding = THREE.sRGBEncoding;
+        renderer.toneMapping = THREE.ACESFilmicToneMapping;
+        renderer.toneMappingExposure = LIGHT_PRESETS[state.light].exp;
+      } catch (err) {
+        enablePosterFallback();
+        return;
+      }
+
+      scene = new THREE.Scene();
+      camera = new THREE.PerspectiveCamera(36, canvas.clientWidth / Math.max(1, canvas.clientHeight), 0.05, 50);
+      camera.position.set(0, 0.06, 2.55);
+
+      const preset = LIGHT_PRESETS[state.light];
+      keyLight = new THREE.DirectionalLight(preset.keyColor, preset.keyInt);
+      keyLight.position.set(2.4, 2.8, 3.2);
+      scene.add(keyLight);
+
+      fillLight = new THREE.DirectionalLight(preset.fillColor, preset.fillInt);
+      fillLight.position.set(-2.5, 1.0, 2.0);
+      scene.add(fillLight);
+
+      rimLight = new THREE.DirectionalLight(0xffffff, 0.35);
+      rimLight.position.set(0, 2.0, -2.5);
+      scene.add(rimLight);
+
+      scene.add(new THREE.AmbientLight(0xffffff, 0.28));
+
+      raycaster = new THREE.Raycaster();
+      pointer = new THREE.Vector2();
+
+      const paperEdgeTex = makePaperEdgeTexture();
+
+      // Build Parametric Dossier Books
+      DOSSIERS.forEach((item, idx) => {
+        const group = new THREE.Group();
+        const w = 0.70;
+        const h = 1.0;
+        const t = item.thickness;
+        const boardT = 0.012;
+
+        const coverTex = makeCoverTexture(item);
+        const spineTex = makeSpineTexture(item);
+        const leftTex = makeInnerPageTexture(item, 'left');
+        const rightTex = makeInnerPageTexture(item, 'right');
+
+        const coverMat = new THREE.MeshStandardMaterial({ map: coverTex, roughness: 0.68, metalness: 0.06 });
+        const clothMat = new THREE.MeshStandardMaterial({ color: item.theme.coverBg, roughness: 0.85, metalness: 0.04 });
+        const spineMat = new THREE.MeshStandardMaterial({ map: spineTex, roughness: 0.8, metalness: 0.05 });
+        const pageEdgeMat = new THREE.MeshStandardMaterial({ map: paperEdgeTex, roughness: 0.9 });
+
+        // Spine
+        const spineMesh = new THREE.Mesh(new THREE.BoxGeometry(boardT, h, t), [clothMat, spineMat, clothMat, clothMat, clothMat, clothMat]);
+        spineMesh.position.set(-w / 2, 0, 0);
+        group.add(spineMesh);
+
+        // Back Board
+        const backMesh = new THREE.Mesh(new THREE.BoxGeometry(w, h, boardT), clothMat);
+        backMesh.position.set(0, 0, -t / 2 + boardT / 2);
+        group.add(backMesh);
+
+        // Inner Page Block
+        const pageBlock = new THREE.Mesh(new THREE.BoxGeometry(w - 0.025, h - 0.03, t - boardT * 2), pageEdgeMat);
+        pageBlock.position.set(0.005, 0, 0);
+        group.add(pageBlock);
+
+        // Inner Spread Planes (visible when opened)
+        const leftPagePlane = new THREE.Mesh(
+          new THREE.PlaneGeometry(w - 0.04, h - 0.04),
+          new THREE.MeshStandardMaterial({ map: leftTex, roughness: 0.88 })
+        );
+        leftPagePlane.position.set(-w / 2, 0, 0.001);
+        const rightPagePlane = new THREE.Mesh(
+          new THREE.PlaneGeometry(w - 0.04, h - 0.04),
+          new THREE.MeshStandardMaterial({ map: rightTex, roughness: 0.88 })
+        );
+        rightPagePlane.position.set(0.01, 0, t / 2 - boardT + 0.002);
+        group.add(rightPagePlane);
+
+        // Hinged Front Board Pivot at Spine Edge
+        const frontPivot = new THREE.Group();
+        frontPivot.position.set(-w / 2, 0, t / 2 - boardT / 2);
+        const frontMesh = new THREE.Mesh(
+          new THREE.BoxGeometry(w, h, boardT),
+          [clothMat, clothMat, clothMat, clothMat, coverMat, clothMat]
+        );
+        frontMesh.position.set(w / 2, 0, 0);
+        frontPivot.add(frontMesh);
+
+        // Attach left inner page onto back of FrontBoard so opening reveals left page
+        leftPagePlane.rotation.y = Math.PI;
+        leftPagePlane.position.set(w / 2, 0, -boardT / 2 - 0.002);
+        frontPivot.add(leftPagePlane);
+
+        group.add(frontPivot);
+
+        // Segmented Turning Page Mesh (32 columns along binding axis)
+        const flipPivot = new THREE.Group();
+        flipPivot.position.set(-w / 2 + 0.015, 0, t / 2 - boardT + 0.004);
+        const flipGeom = new THREE.PlaneGeometry(w - 0.04, h - 0.04, 32, 1);
+        flipGeom.translate((w - 0.04) / 2, 0, 0);
+        const flipMat = new THREE.MeshStandardMaterial({ color: 0xf5f1e8, roughness: 0.9, side: THREE.DoubleSide });
+        const flipMesh = new THREE.Mesh(flipGeom, flipMat);
+        flipMesh.visible = false;
+        flipPivot.add(flipMesh);
+        group.add(flipPivot);
+
+        // Soft Contact Shadow Plane
+        const shadowMat = new THREE.MeshBasicMaterial({ color: 0x141210, transparent: true, opacity: 0.14 });
+        const shadowMesh = new THREE.Mesh(new THREE.PlaneGeometry(w * 1.15, 0.22), shadowMat);
+        shadowMesh.rotation.x = -Math.PI / 2;
+        shadowMesh.position.set(0, -h / 2 - 0.04, 0);
+        group.add(shadowMesh);
+
+        // Initial offscreen / featured placement
+        group.position.set(idx === 0 ? 0.12 : 4, 0, 0);
+        group.rotation.set(0, idx === 0 ? -0.22 : 1.2, 0);
+
+        group.userData = {
+          id: item.id,
+          index: idx,
+          frontPivot,
+          flipPivot,
+          flipMesh,
+          flipGeom,
+          flipBasePositions: Float32Array.from(flipGeom.attributes.position.array),
+          hingeAngle: 0,
+          targetPos: new THREE.Vector3(idx === 0 ? 0.12 : 4, 0, 0),
+          targetRot: new THREE.Euler(0, idx === 0 ? -0.22 : 1.2, 0),
+          targetScale: 1,
+          visibleInShelf: true,
+          flipProgress: 0,
+          flipActive: false
+        };
+
+        scene.add(group);
+        bookGroups.push(group);
+      });
+
+      state.webglReady = true;
+      setupCanvasEvents(canvas);
+      window.addEventListener('resize', onResize);
+      onResize();
+      requestAnimationFrame(animateScene);
+    }
+
+    function enablePosterFallback() {
+      state.webglReady = false;
+      document.getElementById('webgl-canvas').style.display = 'none';
+      document.getElementById('poster-fallback').classList.add('visible');
+      renderPosterFallback();
+    }
+
+    function renderPosterFallback() {
+      const container = document.getElementById('poster-fallback');
+      if (!container.classList.contains('visible')) return;
+      const item = getSelectedDossier();
+      container.innerHTML = `
+        <div class="poster-book" onclick="openReader()" style="background:${item.theme.coverBg}; color:${item.theme.coverFg};">
+          <div>
+            <div class="ui-label" style="color:${item.theme.foil};">${item.ph}</div>
+            <div class="ui-label" style="opacity:0.75; margin-top:4px;">${item.desk}</div>
+          </div>
+          <div>
+            <div style="font-family:var(--font-display); font-size:38px; line-height:1.05;">${item.name}</div>
+            <div style="font-size:14px; opacity:0.85; margin-top:8px;">${item.role}</div>
+          </div>
+          <div class="ui-label" style="border-top:1px solid ${item.theme.foil}; padding-top:10px;">
+            ${item.city} · ${item.coverage.length} Liputan
+          </div>
+        </div>
+      `;
+    }
+
+    function onResize() {
+      if (!state.webglReady) return;
+      const canvas = document.getElementById('webgl-canvas');
+      const w = canvas.clientWidth;
+      const h = Math.max(1, canvas.clientHeight);
+      renderer.setSize(w, h, false);
+      camera.aspect = w / h;
+      camera.position.z = w < 768 ? 3.1 : 2.55;
+      camera.updateProjectionMatrix();
+    }
+
+    function setupCanvasEvents(canvas) {
+      canvas.addEventListener('pointermove', (e) => {
+        const rect = canvas.getBoundingClientRect();
+        pointer.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
+        pointer.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
+
+        if (!state.reducedMotion && state.view === 'featured') {
+          pointerOffset.x = pointer.x * 0.07; // ±4° yaw approx
+          pointerOffset.y = pointer.y * 0.04; // ±2.5° pitch approx
+        }
+
+        if (isDraggingShelf && state.view === 'shelf') {
+          const dx = e.clientX - dragStartX;
+          if (Math.abs(dx) > 6) dragMoved = true;
+          targetShelfPan += dx * 0.0045;
+          dragStartX = e.clientX;
+        }
+
+        if (state.view === 'shelf' && raycaster) {
+          raycaster.setFromCamera(pointer, camera);
+          const hits = raycaster.intersectObjects(bookGroups, true);
+          let hitId = null;
+          if (hits.length > 0) {
+            let obj = hits[0].object;
+            while (obj && !obj.userData.id) obj = obj.parent;
+            if (obj) hitId = obj.userData.id;
+          }
+          state.hoveredId = hitId;
+          canvas.style.cursor = hitId ? 'pointer' : (isDraggingShelf ? 'grabbing' : 'grab');
+        } else {
+          canvas.style.cursor = 'default';
+        }
+      });
+
+      canvas.addEventListener('pointerdown', (e) => {
+        if (state.view === 'shelf') {
+          isDraggingShelf = true;
+          dragMoved = false;
+          dragStartX = e.clientX;
+        }
+      });
+
+      window.addEventListener('pointerup', () => {
+        isDraggingShelf = false;
+      });
+
+      canvas.addEventListener('click', (e) => {
+        if (state.view === 'shelf' && !dragMoved && raycaster) {
+          raycaster.setFromCamera(pointer, camera);
+          const hits = raycaster.intersectObjects(bookGroups, true);
+          if (hits.length > 0) {
+            let obj = hits[0].object;
+            while (obj && !obj.userData.id) obj = obj.parent;
+            if (obj && obj.userData.id) {
+              selectDossier(obj.userData.id);
+              toggleShelfView(false);
+            }
+          }
+        }
+      });
+
+      canvas.addEventListener('wheel', (e) => {
+        if (state.view === 'shelf') {
+          e.preventDefault();
+          targetShelfPan -= (Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY) * 0.0022;
+        }
+      }, { passive: false });
+    }
+
+    function updateSceneTargets() {
+      if (!state.webglReady) {
+        renderPosterFallback();
+        return;
+      }
+
+      const filteredIds = new Set(getFilteredDossiers().map(d => d.id));
+      const visibleBooks = bookGroups.filter(g => filteredIds.has(g.userData.id));
+      const spacing = 0.24;
+      const totalWidth = Math.max(0, (visibleBooks.length - 1) * spacing);
+      const maxPan = totalWidth * 0.55;
+      targetShelfPan = Math.max(-maxPan, Math.min(maxPan, targetShelfPan));
+
+      bookGroups.forEach(group => {
+        const d = group.userData;
+        const isSelected = d.id === state.selectedId;
+
+        if (state.view === 'shelf') {
+          const visIndex = visibleBooks.indexOf(group);
+          if (visIndex === -1) {
+            d.targetPos.set(0, -3.5, -2);
+            d.targetScale = 0.01;
+          } else {
+            const x = (visIndex - (visibleBooks.length - 1) / 2) * spacing + shelfPan;
+            const isHovered = d.id === state.hoveredId;
+            d.targetPos.set(x, isHovered ? 0.04 : -0.05, isHovered ? 0.14 : (isSelected ? 0.08 : 0));
+            // Turn spine toward viewer in shelf view
+            d.targetRot.set(0, Math.PI / 2, 0);
+            d.targetScale = 0.88;
+          }
+        } else if (state.view === 'reader' || state.view === 'opening') {
+          if (isSelected) {
+            d.targetPos.set(0.32, 0, 0.35);
+            d.targetRot.set(0.06, 0, 0);
+            d.targetScale = 1.05;
+          } else {
+            d.targetPos.set(d.index < DOSSIERS.findIndex(x => x.id === state.selectedId) ? -3.8 : 3.8, 0, -0.5);
+            d.targetRot.set(0, 1.2, 0);
+          }
+        } else {
+          // Featured pose
+          if (isSelected) {
+            const desktopOffset = window.innerWidth >= 900 ? 0.24 : 0;
+            d.targetPos.set(desktopOffset, 0.02, 0.1);
+            d.targetRot.set(0.04, -0.22, 0);
+            d.targetScale = 1.0;
+          } else {
+            const selIdx = DOSSIERS.findIndex(x => x.id === state.selectedId);
+            const dir = d.index < selIdx ? -1 : 1;
+            d.targetPos.set(dir * 3.8, 0, -0.4);
+            d.targetRot.set(0, dir * 1.25, 0);
+            d.targetScale = 0.95;
+          }
+        }
+      });
+    }
+
+    function trigger3DPageFlip() {
+      if (!state.webglReady || state.reducedMotion) return;
+      const g = bookGroups.find(b => b.userData.id === state.selectedId);
+      if (!g) return;
+      g.userData.flipActive = true;
+      g.userData.flipProgress = 0;
+      g.userData.flipMesh.visible = true;
+    }
+
+    function animateScene() {
+      requestAnimationFrame(animateScene);
+      if (!state.webglReady || document.hidden) return;
+
+      const lerpFactor = state.reducedMotion ? 1 : 0.085;
+      shelfPan += (targetShelfPan - shelfPan) * lerpFactor;
+      updateSceneTargets();
+
+      // Lighting interpolation (Design.md §5.6)
+      const targetL = LIGHT_PRESETS[state.light];
+      const tc = new THREE.Color(targetL.keyColor);
+      const fc = new THREE.Color(targetL.fillColor);
+      keyLight.color.lerp(tc, 0.05);
+      keyLight.intensity += (targetL.keyInt - keyLight.intensity) * 0.05;
+      fillLight.color.lerp(fc, 0.05);
+      fillLight.intensity += (targetL.fillInt - fillLight.intensity) * 0.05;
+      renderer.toneMappingExposure += (targetL.exp - renderer.toneMappingExposure) * 0.05;
+
+      bookGroups.forEach(group => {
+        const d = group.userData;
+        group.position.lerp(d.targetPos, lerpFactor);
+
+        const rx = d.targetRot.x + (state.view === 'featured' && d.id === state.selectedId ? -pointerOffset.y : 0);
+        const ry = d.targetRot.y + (state.view === 'featured' && d.id === state.selectedId ? pointerOffset.x : 0);
+        group.rotation.x += (rx - group.rotation.x) * lerpFactor;
+        group.rotation.y += (ry - group.rotation.y) * lerpFactor;
+
+        const s = group.scale.x + (d.targetScale - group.scale.x) * lerpFactor;
+        group.scale.set(s, s, s);
+
+        // Hinged FrontBoard open/close
+        const targetHinge = (state.view === 'reader' || state.view === 'opening') && d.id === state.selectedId
+          ? -Math.PI * 0.94
+          : 0;
+        d.hingeAngle += (targetHinge - d.hingeAngle) * lerpFactor;
+        d.frontPivot.rotation.y = d.hingeAngle;
+
+        // Segmented Turning Page curve (Design.md §6.2 formula)
+        if (d.flipActive) {
+          d.flipProgress += 0.035;
+          const t = Math.min(1, d.flipProgress);
+          d.flipPivot.rotation.y = -Math.PI * t;
+          const posAttr = d.flipGeom.attributes.position;
+          const base = d.flipBasePositions;
+          const width = 0.66;
+          for (let i = 0; i < posAttr.count; i++) {
+            const bx = base[i * 3];
+            const bz = base[i * 3 + 2];
+            const curl = 0.08 * Math.sin(Math.PI * (bx / width)) * Math.sin(Math.PI * t);
+            posAttr.setZ(i, bz + curl);
+          }
+          posAttr.needsUpdate = true;
+          d.flipGeom.computeVertexNormals();
+          if (t >= 1) {
+            d.flipActive = false;
+            d.flipMesh.visible = false;
+          }
+        }
+      });
+
+      renderer.render(scene, camera);
+    }
+
+    /* =========================================================================
+       NAVIGATION, INDEX, SHELF & DETAIL RENDERING
+       ========================================================================= */
+    function initUI() {
+      const phSel = document.getElementById('filter-ph');
+      const deskSel = document.getElementById('filter-desk');
+      const pcTarget = document.getElementById('pc-target');
+
+      [...new Set(DOSSIERS.map(d => d.ph))].forEach(ph => {
+        const o = document.createElement('option');
+        o.value = ph; o.textContent = ph;
+        phSel.appendChild(o);
+      });
+
+      [...new Set(DOSSIERS.map(d => d.desk))].forEach(desk => {
+        const o = document.createElement('option');
+        o.value = desk; o.textContent = desk;
+        deskSel.appendChild(o);
+      });
+
+      DOSSIERS.forEach(d => {
+        const o = document.createElement('option');
+        o.value = `${d.name} (${d.ph})`;
+        o.textContent = `${d.name} — ${d.ph} [${d.desk}]`;
+        pcTarget.appendChild(o);
+      });
+
+      const tomorrow = new Date(Date.now() + 86400000).toISOString().split('T')[0];
+      document.getElementById('pc-date').value = tomorrow;
+      document.getElementById('pc-time').value = '10:00';
+
+      updateLightLabel();
+      updateMotionLabel();
+      selectDossier(DOSSIERS[0].id, true);
+      renderScheduleLedger();
+    }
+
+    function renderTitleRail() {
+      const rail = document.getElementById('title-rail');
+      const list = getFilteredDossiers();
+      rail.innerHTML = '';
+
+      list.forEach((item, idx) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.role = 'tab';
+        const active = item.id === state.selectedId;
+        btn.className = `title-rail-item ${active ? 'active' : ''}`;
+        btn.setAttribute('aria-selected', active ? 'true' : 'false');
+        btn.textContent = item.name;
+        btn.onclick = () => selectDossier(item.id);
+        rail.appendChild(btn);
+        if (active) {
+          btn.scrollIntoView({ behavior: state.reducedMotion ? 'auto' : 'smooth', inline: 'center', block: 'nearest' });
+        }
+      });
+    }
+
+    function selectDossier(id, silent = false) {
+      state.selectedId = id;
+      state.pageIndex = 0;
+      const item = getSelectedDossier();
+
+      applyThemeAndBackdrop(item);
+      renderTitleRail();
+      renderStageCaption(item);
+      renderDetailSection(item);
+      renderDomCatalog();
+      updateSceneTargets();
+
+      document.getElementById('pc-target').value = `${item.name} (${item.ph})`;
+
+      if (!silent) {
+        document.getElementById('sr-announcer').textContent = `Dossier aktif: ${item.name}, ${item.ph}, bidang ${item.desk}.`;
+      }
+    }
+
+    function stepSelection(delta) {
+      const list = getFilteredDossiers();
+      if (list.length === 0) return;
+      const idx = list.findIndex(d => d.id === state.selectedId);
+      const nextIdx = (idx + delta + list.length) % list.length;
+      selectDossier(list[nextIdx].id);
+    }
+
+    function renderStageCaption(item) {
+      const list = getFilteredDossiers();
+      const idx = Math.max(0, list.findIndex(d => d.id === item.id));
+      document.getElementById('stage-ph-label').textContent = `${item.ph} · ${item.desk}`;
+      document.getElementById('stage-dossier-name').textContent = item.name;
+      document.getElementById('stage-dossier-meta').textContent = `${item.role} · ${item.city} · ${item.coverage.length} Riwayat Liputan`;
+      document.getElementById('stage-counter').textContent = `[ ${String(idx + 1).padStart(2, '0')} / ${String(list.length).padStart(2, '0')} ]`;
+    }
+
+    function toggleShelfView(force) {
+      const next = typeof force === 'boolean' ? force : state.view !== 'shelf';
+      state.view = next ? 'shelf' : 'featured';
+      document.getElementById('shelf-filter-bar').classList.toggle('open', next);
+      document.getElementById('stage-caption').style.opacity = next ? '0.2' : '1';
+      document.getElementById('btn-toggle-shelf').textContent = next ? '[ Tutup Rak ]' : '[ Rak & Filter ]';
+      updateSceneTargets();
+    }
+
+    function renderDetailSection(item) {
+      const split = document.getElementById('detail-split');
+      split.innerHTML = `
+        <div>
+          <div class="detail-cover-frame" style="background:${item.theme.coverBg}; color:${item.theme.coverFg};">
+            <div>
+              <div class="ui-label" style="color:${item.theme.foil};">${item.ph}</div>
+              <div class="ui-label" style="opacity:0.75; margin-top:4px;">${item.desk}</div>
+            </div>
+            <div>
+              <div style="font-family:var(--font-display); font-size:44px; line-height:1.03;">${item.name}</div>
+              <div style="font-size:15px; opacity:0.85; margin-top:8px;">${item.role}</div>
+            </div>
+            <div class="ui-label" style="border-top:1px solid ${item.theme.foil}; padding-top:12px;">
+              ${item.city} · Pengalaman ${item.experience}
+            </div>
+          </div>
+        </div>
+
+        <div>
+          <span class="ui-label" style="color:var(--ink-muted);">[ Fitur 1 — Profil &amp; Riwayat Liputan Jurnalis ]</span>
+          <h2 class="section-heading">${item.name}</h2>
+          <p class="editorial-lead">${item.summary}</p>
+
+          <div class="meta-table">
+            <div class="meta-row">
+              <span class="ui-label" style="color:var(--ink-muted);">Production House</span>
+              <strong>${item.ph}</strong>
+            </div>
+            <div class="meta-row">
+              <span class="ui-label" style="color:var(--ink-muted);">Bidang Liputan</span>
+              <span>${item.desk}</span>
+            </div>
+            <div class="meta-row">
+              <span class="ui-label" style="color:var(--ink-muted);">Basis / Pengalaman</span>
+              <span>${item.city} · ${item.experience}</span>
+            </div>
+          </div>
+
+          <div style="display:flex; flex-wrap:wrap; gap:10px; margin-bottom:36px;">
+            <button type="button" class="ui-btn solid" onclick="openReader()">Open dossier [+]</button>
+            <button type="button" class="ui-btn bordered" onclick="openAgencyDialog()">Hubungi Agensi [+]</button>
+            <button type="button" class="ui-btn bordered" onclick="preparePressconFromSelected()">Jadwalkan PressCon [+]</button>
+          </div>
+
+          <span class="ui-label" style="color:var(--ink-muted); display:block; margin-bottom:12px;">[ Riwayat Liputan Terbaru (${item.coverage.length}) ]</span>
+          <div style="max-width:680px;">
+            ${item.coverage.map(c => `
+              <div class="coverage-entry">
+                <span class="ui-label" style="color:var(--ink-muted);">${c.date} · ${c.format}</span>
+                <h3 style="font-family:var(--font-display); font-size:24px; font-weight:400; margin:6px 0 4px;">${c.title}</h3>
+                <p style="font-size:16px; line-height:1.55; color:var(--ink-muted); margin:0;">${c.note}</p>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    function renderDomCatalog() {
+      const list = getFilteredDossiers();
+      const container = document.getElementById('dom-rows-container');
+      document.getElementById('dom-count-label').textContent = `Menampilkan ${list.length} dari ${DOSSIERS.length} Profil`;
+      document.getElementById('empty-shelf-notice').classList.toggle('visible', list.length === 0);
+
+      if (list.length === 0) {
+        container.innerHTML = `
+          <div style="padding:36px 0; border-bottom:1px dotted var(--rule-light);">
+            <span class="ui-label">[ Jurnalis Tidak Ditemukan ]</span>
+            <p style="font-size:18px; margin:8px 0 16px;">Belum ada jurnalis yang sesuai dengan kata kunci atau bidang liputan Anda.</p>
+            <button type="button" class="ui-btn solid" onclick="resetFilters()">Ubah Kata Kunci / Reset Filter</button>
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = list.map((d, idx) => `
+        <div class="dom-row ${d.id === state.selectedId ? 'active' : ''}" tabindex="0" role="button"
+             onclick="selectDossier('${d.id}'); scrollToId('detail-section');"
+             onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault(); selectDossier('${d.id}');}">
+          <span class="ui-label hide-sm">[ ${String(idx + 1).padStart(2, '0')} ]</span>
+          <span style="font-family:var(--font-display); font-size:24px;">${d.name}</span>
+          <span class="ui-label hide-sm">${d.ph}</span>
+          <span class="ui-label hide-sm" style="color:var(--ink-muted);">${d.desk}</span>
+          <span class="ui-label">${d.coverage.length} Liputan →</span>
+        </div>
+      `).join('');
+    }
+
+    /* =========================================================================
+       READER VIEW (OPEN DOSSIER HINGE + SPREAD PAGES)
+       ========================================================================= */
+    function openReader() {
+      state.view = 'reader';
+      state.pageIndex = 0;
+      updateSceneTargets();
+      renderReaderPages();
+      document.getElementById('reader-overlay').classList.add('open');
+      document.getElementById('reader-title').textContent = `DOSSIER // ${getSelectedDossier().name.toUpperCase()}`;
+    }
+
+    function closeReader() {
+      state.view = 'featured';
+      document.getElementById('reader-overlay').classList.remove('open');
+      updateSceneTargets();
+      document.getElementById('btn-open-dossier').focus();
+    }
+
+    function turnReaderPage(delta) {
+      const next = state.pageIndex + delta;
+      if (next < 0 || next > 1) return;
+      state.pageIndex = next;
+      trigger3DPageFlip();
+      renderReaderPages();
+    }
+
+    function renderReaderPages() {
+      const item = getSelectedDossier();
+      const left = document.getElementById('reader-page-left');
+      const right = document.getElementById('reader-page-right');
+
+      document.getElementById('btn-prev-page').disabled = state.pageIndex === 0;
+      document.getElementById('btn-next-page').disabled = state.pageIndex === 1;
+      document.getElementById('reader-page-readout').textContent = state.pageIndex === 0 ? '01–02 / 04' : '03–04 / 04';
+
+      if (state.pageIndex === 0) {
+        left.innerHTML = `
+          <div>
+            <span class="ui-label" style="color:var(--ink-muted);">[ Halaman 01 · Identitas Jurnalis ]</span>
+            <h2 class="reader-h2">${item.name}</h2>
+            <p class="ui-label" style="color:var(--ink-muted); margin-bottom:20px;">${item.ph} · ${item.desk} · ${item.city}</p>
+            <p class="reader-copy">${item.summary}</p>
+          </div>
+          <div class="ui-label" style="color:var(--ink-muted); border-top:1px dotted var(--rule-light); padding-top:10px;">
+            Pengalaman: ${item.experience} · Jabatan: ${item.role}
+          </div>
+        `;
+        right.innerHTML = `
+          <div>
+            <span class="ui-label" style="color:var(--ink-muted);">[ Halaman 02 · Riwayat Liputan ]</span>
+            ${item.coverage.slice(0, 2).map(c => `
+              <div class="coverage-entry">
+                <span class="ui-label" style="color:var(--ink-muted);">${c.date} · ${c.format}</span>
+                <h3 style="font-family:var(--font-display); font-size:22px; font-weight:400; margin:6px 0;">${c.title}</h3>
+                <p style="font-size:15px; line-height:1.5; color:var(--ink-muted); margin:0;">${c.note}</p>
+              </div>
+            `).join('')}
+          </div>
+          <div class="ui-label" style="color:var(--ink-muted);">02</div>
+        `;
+      } else {
+        const extra = item.coverage[2];
+        left.innerHTML = `
+          <div>
+            <span class="ui-label" style="color:var(--ink-muted);">[ Halaman 03 · Arsip Tambahan ]</span>
+            ${extra ? `
+              <div class="coverage-entry" style="margin-top:14px;">
+                <span class="ui-label" style="color:var(--ink-muted);">${extra.date} · ${extra.format}</span>
+                <h3 style="font-family:var(--font-display); font-size:24px; font-weight:400; margin:6px 0;">${extra.title}</h3>
+                <p style="font-size:16px; line-height:1.55; color:var(--ink-muted); margin:0;">${extra.note}</p>
+              </div>
+            ` : `<p class="reader-copy" style="margin-top:16px;">Seluruh riwayat liputan utama telah ditampilkan pada halaman sebelumnya. Silakan hubungi agensi untuk portofolio liputan khusus.</p>`}
+          </div>
+          <div class="ui-label" style="color:var(--ink-muted);">03</div>
+        `;
+        right.innerHTML = `
+          <div>
+            <span class="ui-label" style="color:var(--ink-muted);">[ Halaman 04 · Penyaluran Agensi ]</span>
+            <h2 class="reader-h2">Koordinasi Liputan</h2>
+            <p class="reader-copy">Untuk mengundang <strong>${item.name}</strong> (${item.ph}) dalam konferensi pers atau wawancara eksklusif, silakan lanjutkan melalui meja agensi PressBook atau jadwalkan PressCon langsung.</p>
+          </div>
+          <div class="ui-label" style="color:var(--ink-muted);">PIC: Nadia Kartika · +62 811-9400-2026</div>
+        `;
+      }
+    }
+
+    /* =========================================================================
+       LIGHTING, REDUCED MOTION, FILTER EVENTS, & DIALOGS
+       ========================================================================= */
+    function cycleLightPreset() {
+      const order = ['daylight', 'warm', 'dusk'];
+      state.light = order[(order.indexOf(state.light) + 1) % order.length];
+      try { localStorage.setItem(STORAGE_LIGHT, state.light); } catch {}
+      updateLightLabel();
+      showToast(`Pencahayaan diubah ke: ${LIGHT_PRESETS[state.light].label}`);
+    }
+
+    function updateLightLabel() {
+      document.getElementById('btn-light-preset').textContent = `[ Light: ${LIGHT_PRESETS[state.light].label} ]`;
+    }
+
+    function toggleReducedMotion() {
+      state.reducedMotion = !state.reducedMotion;
+      document.body.classList.toggle('reduced-motion', state.reducedMotion);
+      updateMotionLabel();
+    }
+
+    function updateMotionLabel() {
+      document.getElementById('btn-reduced-motion').textContent = state.reducedMotion ? '[ Motion: Reduced ]' : '[ Motion: On ]';
+    }
+
+    function resetFilters() {
+      state.search = '';
+      state.phFilter = 'ALL';
+      state.deskFilter = 'ALL';
+      document.getElementById('filter-search').value = '';
+      document.getElementById('filter-ph').value = 'ALL';
+      document.getElementById('filter-desk').value = 'ALL';
+      selectDossier(DOSSIERS[0].id);
+    }
+
+    function onFilterChanged() {
+      const list = getFilteredDossiers();
+      renderTitleRail();
+      renderDomCatalog();
+      if (list.length > 0 && !list.some(d => d.id === state.selectedId)) {
+        selectDossier(list[0].id);
+      } else {
+        updateSceneTargets();
+      }
+    }
+
+    document.getElementById('filter-search').addEventListener('input', (e) => {
+      state.search = e.target.value;
+      onFilterChanged();
+    });
+    document.getElementById('filter-ph').addEventListener('change', (e) => {
+      state.phFilter = e.target.value;
+      onFilterChanged();
+    });
+    document.getElementById('filter-desk').addEventListener('change', (e) => {
+      state.deskFilter = e.target.value;
+      onFilterChanged();
+    });
+
+    function openAgencyDialog() {
+      const item = getSelectedDossier();
+      document.getElementById('dialog-title').textContent = '[ Kontak Agensi Penyalur ]';
+      document.getElementById('dialog-content').innerHTML = `
+        <p style="font-size:17px; line-height:1.55; margin-top:0;">
+          Koordinasi undangan pers untuk <strong>${item.name}</strong> (${item.ph} — ${item.desk}) disalurkan melalui agensi PressBook.
+        </p>
+        <div class="meta-table" style="margin:18px 0;">
+          <div class="meta-row"><span class="ui-label">PIC Agensi</span><strong>Nadia Kartika</strong></div>
+          <div class="meta-row"><span class="ui-label">WhatsApp</span><strong>+62 811-9400-2026</strong></div>
+          <div class="meta-row"><span class="ui-label">Email</span><strong>desk@pressbook.id</strong></div>
+          <div class="meta-row"><span class="ui-label">Kode Profil</span><strong>PB-${item.id.toUpperCase()}</strong></div>
+        </div>
+        <div style="display:flex; flex-wrap:wrap; gap:10px;">
+          <button type="button" class="ui-btn solid" onclick="closeDialog(); preparePressconFromSelected();">Jadwalkan PressCon [+]</button>
+          <button type="button" class="ui-btn bordered" onclick="copyAgencyInfo(); closeDialog();">Selesai &amp; Salin Kontak</button>
+        </div>
+      `;
+      document.getElementById('dialog-backdrop').classList.add('open');
+    }
+
+    function copyAgencyInfo() {
+      const txt = 'PressBook Agency | PIC: Nadia Kartika | WA: +62 811-9400-2026 | Email: desk@pressbook.id';
+      if (navigator.clipboard) navigator.clipboard.writeText(txt).catch(() => {});
+      showToast('Kontak agensi berhasil disalin.');
+    }
+
+    function closeDialog() {
+      document.getElementById('dialog-backdrop').classList.remove('open');
+    }
+
+    document.getElementById('dialog-backdrop').addEventListener('click', (e) => {
+      if (e.target.id === 'dialog-backdrop') closeDialog();
+    });
+
+    function preparePressconFromSelected() {
+      const item = getSelectedDossier();
+      document.getElementById('pc-target').value = `${item.name} (${item.ph})`;
+      scrollToId('presscon-stage');
+      document.getElementById('pc-title').focus();
+    }
+
+    /* =========================================================================
+       PRESSCON SCHEDULER (LOCALSTORAGE + KONFIRMASI JADWAL)
+       ========================================================================= */
+    document.getElementById('presscon-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const entry = {
+        id: 'PC-' + Math.floor(1000 + Math.random() * 9000),
+        title: document.getElementById('pc-title').value.trim(),
+        org: document.getElementById('pc-org').value.trim(),
+        target: document.getElementById('pc-target').value,
+        location: document.getElementById('pc-location').value.trim(),
+        date: document.getElementById('pc-date').value,
+        time: document.getElementById('pc-time').value,
+        brief: document.getElementById('pc-brief').value.trim()
+      };
+
+      state.schedules.unshift(entry);
+      saveSchedules();
+
+      document.getElementById('dialog-title').textContent = '[ Konfirmasi Jadwal PressCon ]';
+      document.getElementById('dialog-content').innerHTML = `
+        <div style="border-bottom:1px solid var(--rule-light); padding-bottom:12px; margin-bottom:16px;">
+          <span class="ui-label">[ KODE KONFIRMASI: ${entry.id} ]</span>
+          <h3 style="font-family:var(--font-display); font-size:32px; font-weight:400; margin:6px 0;">${entry.title}</h3>
+          <div style="font-size:15px; color:var(--ink-muted);">${entry.org}</div>
+        </div>
+        <div class="meta-table">
+          <div class="meta-row"><span class="ui-label">Jurnalis / PH</span><span>${entry.target}</span></div>
+          <div class="meta-row"><span class="ui-label">Tanggal &amp; Jam</span><span>${entry.date} · ${entry.time} WIB</span></div>
+          <div class="meta-row"><span class="ui-label">Lokasi</span><span>${entry.location}</span></div>
+          <div class="meta-row"><span class="ui-label">Informasi</span><span>${entry.brief}</span></div>
+        </div>
+        <button type="button" class="ui-btn solid" onclick="closeDialog()">Selesai [✓]</button>
+      `;
+      document.getElementById('dialog-backdrop').classList.add('open');
+
+      document.getElementById('pc-title').value = '';
+      document.getElementById('pc-location').value = '';
+      document.getElementById('pc-brief').value = '';
+      showToast(`Jadwal ${entry.id} tersimpan di LocalStorage.`);
+    });
+
+    function renderScheduleLedger() {
+      const count = state.schedules.length;
+      document.getElementById('nav-presscon-count').textContent = `[ PressCon ${count} ]`;
+      document.getElementById('ledger-heading').textContent = `[ Konfirmasi & Riwayat Jadwal PressCon (${count}) ]`;
+
+      const rows = document.getElementById('schedule-ledger-rows');
+      if (count === 0) {
+        rows.innerHTML = `<div class="ui-label" style="color:var(--light-muted); padding:16px 0;">Belum ada jadwal tersimpan. Gunakan formulir di atas untuk membuat jadwal PressCon.</div>`;
+        return;
+      }
+
+      rows.innerHTML = state.schedules.map(s => `
+        <div class="ledger-row">
+          <span class="ui-label" style="color:var(--gold);">${s.id}</span>
+          <div>
+            <div style="font-family:var(--font-display); font-size:24px; line-height:1.1;">${s.title}</div>
+            <div class="ui-label" style="color:var(--light-muted); margin-top:4px;">${s.org} · ${s.location}</div>
+          </div>
+          <span class="ui-label">${s.target}</span>
+          <span class="ui-label">${s.date} · ${s.time} WIB</span>
+          <button type="button" class="ui-btn" style="color:var(--light-muted);" onclick="removeSchedule('${s.id}')">[ Hapus ]</button>
+        </div>
+      `).join('');
+    }
+
+    function removeSchedule(id) {
+      state.schedules = state.schedules.filter(s => s.id !== id);
+      saveSchedules();
+      showToast(`Jadwal ${id} dihapus.`);
+    }
+
+    function clearSchedules() {
+      if (state.schedules.length === 0) return;
+      state.schedules = [];
+      saveSchedules();
+      showToast('Seluruh jadwal lokal dibersihkan.');
+    }
+
+    function scrollToId(id) {
+      const el = document.getElementById(id);
+      if (el) el.scrollIntoView({ behavior: state.reducedMotion ? 'auto' : 'smooth' });
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('toast-bar');
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(() => el.classList.remove('show'), 2600);
+    }
+
+    /* Keyboard navigation: Escape closes reader/dialog; Left/Right arrows navigate stage/reader */
+    window.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        if (document.getElementById('dialog-backdrop').classList.contains('open')) {
+          closeDialog();
+        } else if (state.view === 'reader') {
+          closeReader();
+        } else if (state.view === 'shelf') {
+          toggleShelfView(false);
+        }
+      } else if (state.view === 'reader') {
+        if (e.key === 'ArrowRight') turnReaderPage(1);
+        if (e.key === 'ArrowLeft') turnReaderPage(-1);
+      } else if (document.activeElement.closest('.title-index-wrap')) {
+        if (e.key === 'ArrowRight') { e.preventDefault(); stepSelection(1); }
+        if (e.key === 'ArrowLeft') { e.preventDefault(); stepSelection(-1); }
+      }
+    });
+
+    /* =========================================================================
+       BOOT SEQUENCE (DESIGN.MD §5.1)
+       ========================================================================= */
+    initUI();
+    initWebGLScene();
+  </script>
+</body>
+</html>
+```

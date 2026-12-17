@@ -1,0 +1,6 @@
+{
+  "name": "PressBook — Editorial Dossier & Logbook PressCon",
+  "description": "Aplikasi manajemen logbook PressCon dan perpustakaan dossier jurnalis interaktif 3D untuk Humas instansi, kampus, dan konsultan PR.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
